@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Perangkat Guru PWA v3 — Multi-Guru Firebase</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon-192.svg" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- SheetJS untuk baca & ekspor file .xlsx -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="assets/icon-192.svg" alt="Logo" />
+        <h1>Perangkat Guru</h1>
+        <p class="subtitle">Multi-Guru • Cloud Firestore & Offline Ready</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabLoginBtn" class="auth-tab active">Masuk (Login)</button>
+        <button type="button" id="tabRegisterBtn" class="auth-tab">Daftar Guru Baru</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div class="form-group">
+          <label for="authEmail">Email Guru</label>
+          <input type="email" id="authEmail" placeholder="nama@sekolah.sch.id" required />
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="Minimal 6 karakter" minlength="6" required />
+        </div>
+        <div id="authError" class="auth-error hidden"></div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-block">Masuk ke Aplikasi</button>
+      </form>
+      <p class="auth-note">Setiap akun guru memiliki ruang data terpisah yang aman di Firebase Cloud Firestore.</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img id="sidebarLogo" src="assets/icon-192.svg" alt="Logo Sekolah" class="brand-logo" />
+        <div>
+          <h1 id="sidebarSchoolName">Perangkat Guru</h1>
+          <span class="badge-sub">Kurikulum Merdeka</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-tab="absensi">✅ Absensi Siswa</button>
+        <button class="nav-btn" data-tab="jurnal">📓 Jurnal Harian</button>
+        <button class="nav-btn" data-tab="nilai">📝 Nilai & Kuis (TP)</button>
+        <button class="nav-btn" data-tab="administrasi">🏫 Profil & Administrasi</button>
+        <button class="nav-btn" data-tab="data">📂 Import / Export .xlsx</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="syncBadge" class="sync-badge">☁️ Tersinkron</div>
+        <p id="userEmailLabel" class="user-email">-</p>
+        <button id="btnLogout" class="btn btn-outline btn-sm" style="margin-bottom:8px;">🚪 Keluar (Logout)</button>
+        <button id="btnInstall" class="btn btn-outline btn-sm hidden">⬇️ Install Aplikasi</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title-wrap">
+          <img id="headerLogo" src="assets/icon-192.svg" alt="Logo" class="header-logo hidden" />
+          <div>
+            <h2 id="pageTitle">Dashboard Ringkasan</h2>
+            <p id="classSubtitle" class="subtitle">Memuat data...</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnDownloadTemplate" class="btn btn-secondary">Template .xlsx</button>
+          <button id="btnExportXlsx" class="btn btn-primary">Ekspor Laporan .xlsx</button>
+        </div>
+      </header>
+
+      <!-- TAB: Dashboard -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Siswa</span>
+            <strong id="statTotalSiswa" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Jumlah TP</span>
+            <strong id="statTotalTP" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card success">
+            <span class="stat-label">Status Lulus</span>
+            <strong id="statLulus" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card danger">
+            <span class="stat-label">Status Remedial</span>
+            <strong id="statRemedial" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Ringkasan Identitas & Administrasi</h3>
+          <div class="info-grid" id="dashboardMetaGrid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Ringkasan Ketercapaian TP</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode TP</th>
+                  <th>Tujuan Pembelajaran</th>
+                  <th>KKTP</th>
+                  <th>Rata-rata</th>
+                  <th>Lulus</th>
+                  <th>Remedial</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTpBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Absensi Siswa -->
+      <section id="tab-absensi" class="tab-panel">
+        <div class="card">
+          <div class="toolbar">
+            <div class="form-inline">
+              <label for="absensiTanggal">Tanggal:</label>
+              <input type="date" id="absensiTanggal" />
+            </div>
+            <div class="btn-group">
+              <button id="btnMarkAllHadir" class="btn btn-secondary">Tandai Semua Hadir</button>
+              <button id="btnSaveAbsensi" class="btn btn-primary">Simpan Absensi</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>NIS</th>
+                  <th>Nama Siswa</th>
+                  <th>Status Kehadiran</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="absensiBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Jurnal Harian -->
+      <section id="tab-jurnal" class="tab-panel">
+        <div class="card">
+          <h3>Tambah Entri Jurnal Harian Kelas</h3>
+          <form id="jurnalForm" class="form-grid">
+            <div class="form-group">
+              <label for="jurnalTanggal">Tanggal</label>
+              <input type="date" id="jurnalTanggal" required />
+            </div>
+            <div class="form-group">
+              <label for="jurnalJam">Jam Ke-</label>
+              <input type="text" id="jurnalJam" placeholder="Contoh: 1-2" required />
+            </div>
+            <div class="form-group">
+              <label for="jurnalMapel">Mata Pelajaran</label>
+              <input type="text" id="jurnalMapel" placeholder="Contoh: Matematika" required />
+            </div>
+            <div class="form-group">
+              <label for="jurnalKelas">Kelas</label>
+              <input type="text" id="jurnalKelas" placeholder="Contoh: VII-A" required />
+            </div>
+            <div class="form-group full">
+              <label for="jurnalTpSelect">Kode TP Terkait</label>
+              <select id="jurnalTpSelect"></select>
+            </div>
+            <div class="form-group full">
+              <label for="jurnalMateri">Materi & Kegiatan Pembelajaran</label>
+              <textarea id="jurnalMateri" rows="2" placeholder="Ringkasan materi dan metode..." required></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="jurnalCatatan">Catatan / Kejadian Khusus / Refleksi</label>
+              <textarea id="jurnalCatatan" rows="2" placeholder="Siswa yang perlu pendampingan, kendala, dll."></textarea>
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary">Simpan Jurnal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Riwayat Jurnal Harian</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Jam</th>
+                  <th>Mapel / Kelas</th>
+                  <th>TP</th>
+                  <th>Materi & Catatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="jurnalBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Nilai & Kuis (TP/KKTP) -->
+      <section id="tab-nilai" class="tab-panel">
+        <div class="card">
+          <div class="toolbar">
+            <div class="form-inline">
+              <label for="filterTp">Pilih TP:</label>
+              <select id="filterTp"></select>
+            </div>
+            <div id="kktpBadge" class="badge badge-info">KKTP: -</div>
+          </div>
+          <p id="tpDeskripsi" class="tp-desc"></p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>NIS</th>
+                  <th>Nama Siswa</th>
+                  <th>Nilai Kuis</th>
+                  <th>Nilai Tugas/Formatif</th>
+                  <th>Nilai Sumatif</th>
+                  <th>Rata-rata</th>
+                  <th>Status KKTP</th>
+                </tr>
+              </thead>
+              <tbody id="nilaiBody"></tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <button id="btnSaveNilai" class="btn btn-primary">Simpan Perubahan Nilai</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Profil & Administrasi Pendukung -->
+      <section id="tab-administrasi" class="tab-panel">
+        <div class="card">
+          <h3>Logo Sekolah</h3>
+          <p class="subtitle">Logo disimpan ke akun cloud Anda (maks. disarankan 400 KB agar sinkronisasi cepat).</p>
+          <div class="logo-uploader">
+            <div class="logo-preview-box">
+              <img id="adminLogoPreview" src="assets/icon-192.svg" alt="Preview Logo Sekolah" />
+            </div>
+            <div class="logo-actions">
+              <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" />
+              <label for="logoFileInput" class="btn btn-primary">📤 Upload Logo Sekolah</label>
+              <button type="button" id="btnRemoveLogo" class="btn btn-secondary">Gunakan Logo Default</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="metaForm">
+          <div class="card">
+            <h3>Identitas Sekolah</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="metaSekolah">Nama Sekolah</label>
+                <input type="text" id="metaSekolah" placeholder="SMP Negeri ..." />
+              </div>
+              <div class="form-group">
+                <label for="metaNpsn">NPSN</label>
+                <input type="text" id="metaNpsn" placeholder="Nomor Pokok Sekolah Nasional" />
+              </div>
+              <div class="form-group full">
+                <label for="metaAlamat">Alamat Sekolah</label>
+                <input type="text" id="metaAlamat" placeholder="Jl. Pendidikan No. 1, Kecamatan, Kabupaten/Kota" />
+              </div>
+              <div class="form-group">
+                <label for="metaEmailSekolah">Email / Kontak Sekolah</label>
+                <input type="text" id="metaEmailSekolah" placeholder="sekolah@contoh.sch.id / Telp" />
+              </div>
+              <div class="form-group">
+                <label for="metaKurikulum">Kurikulum</label>
+                <input type="text" id="metaKurikulum" placeholder="Kurikulum Merdeka" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Data Guru Pengajar & Kepala Sekolah</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="metaGuru">Nama Guru yang Mengajar</label>
+                <input type="text" id="metaGuru" placeholder="Nama lengkap & gelar" />
+              </div>
+              <div class="form-group">
+                <label for="metaNipGuru">NIP / NUPTK Guru</label>
+                <input type="text" id="metaNipGuru" placeholder="Contoh: 19850101 201001 1 001" />
+              </div>
+              <div class="form-group">
+                <label for="metaKepsek">Nama Kepala Sekolah</label>
+                <input type="text" id="metaKepsek" placeholder="Nama lengkap & gelar" />
+              </div>
+              <div class="form-group">
+                <label for="metaNipKepsek">NIP Kepala Sekolah</label>
+                <input type="text" id="metaNipKepsek" placeholder="Contoh: 19720512 199802 1 002" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Administrasi Pembelajaran Pendukung</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="metaMapel">Mata Pelajaran</label>
+                <input type="text" id="metaMapel" placeholder="Matematika" />
+              </div>
+              <div class="form-group">
+                <label for="metaKelas">Kelas / Fase</label>
+                <input type="text" id="metaKelas" placeholder="Contoh: VII-A / Fase D" />
+              </div>
+              <div class="form-group">
+                <label for="metaSemester">Semester</label>
+                <select id="metaSemester">
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap">Genap</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="metaTahunAjaran">Tahun Ajaran</label>
+                <input type="text" id="metaTahunAjaran" placeholder="Contoh: 2026/2027" />
+              </div>
+              <div class="form-group">
+                <label for="metaKota">Tempat Penetapan (Kota/Kab.)</label>
+                <input type="text" id="metaKota" placeholder="Contoh: Pasar Wajo" />
+              </div>
+              <div class="form-group">
+                <label for="metaTanggalTtd">Tanggal Tanda Tangan</label>
+                <input type="date" id="metaTanggalTtd" />
+              </div>
+              <div class="form-group full btn-group">
+                <button type="submit" class="btn btn-primary">💾 Simpan Semua Administrasi</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB: Import / Export -->
+      <section id="tab-data" class="tab-panel">
+        <div class="card">
+          <h3>Upload Data dari File Excel (.xlsx)</h3>
+          <p class="subtitle">
+            File Excel dapat memiliki sheet: <code>Identitas</code>, <code>Siswa</code>, <code>TP</code>, <code>Absensi</code>, <code>Jurnal</code>, dan <code>Nilai</code>.
+            Data yang diimpor langsung tersimpan ke Firebase Cloud Firestore akun Anda.
+          </p>
+          <div class="upload-zone">
+            <input type="file" id="xlsxFileInput" accept=".xlsx,.xls" />
+            <label for="xlsxFileInput" class="btn btn-primary">Pilih File .xlsx</label>
+            <span id="uploadStatus" class="upload-status">Belum ada file dipilih</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Manajemen Data Akun</h3>
+          <div class="btn-group">
+            <button type="button" id="btnResetDemo" class="btn btn-secondary">Muat Data Contoh</button>
+            <button type="button" id="btnClearAll" class="btn btn-danger">Hapus Semua Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
