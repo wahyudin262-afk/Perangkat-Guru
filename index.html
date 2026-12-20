@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e3a8a" />
-  <title>Perangkat Guru PWA v3 — Multi-Guru Firebase</title>
+  <title>Perangkat Guru PWA v4 — Kelola Data Master & Multi-Guru Firebase</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="assets/icon-192.svg" />
   <link rel="stylesheet" href="style.css" />
@@ -56,6 +56,7 @@
 
       <nav class="nav-menu">
         <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-tab="master">🗂️ Data Master (Kelas, TP, Siswa)</button>
         <button class="nav-btn" data-tab="absensi">✅ Absensi Siswa</button>
         <button class="nav-btn" data-tab="jurnal">📓 Jurnal Harian</button>
         <button class="nav-btn" data-tab="nilai">📝 Nilai & Kuis (TP)</button>
@@ -90,6 +91,10 @@
       <!-- TAB: Dashboard -->
       <section id="tab-dashboard" class="tab-panel active">
         <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Kelas</span>
+            <strong id="statTotalKelas" class="stat-value">0</strong>
+          </div>
           <div class="stat-card">
             <span class="stat-label">Total Siswa</span>
             <strong id="statTotalSiswa" class="stat-value">0</strong>
@@ -133,13 +138,175 @@
         </div>
       </section>
 
+      <!-- TAB: Data Master (Kelas, TP, Siswa) -->
+      <section id="tab-master" class="tab-panel">
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-subtab="kelas">🏫 Kelola Kelas</button>
+          <button type="button" class="subtab-btn" data-subtab="tp">🎯 Kelola TP & KKTP</button>
+          <button type="button" class="subtab-btn" data-subtab="siswa">👥 Kelola Siswa</button>
+        </div>
+
+        <!-- Subtab: Kelas -->
+        <div id="subtab-kelas" class="subtab-panel active">
+          <div class="card">
+            <h3 id="kelasFormTitle">Tambah Kelas Baru</h3>
+            <form id="kelasForm" class="form-grid">
+              <input type="hidden" id="kelasEditIndex" value="-1" />
+              <div class="form-group">
+                <label for="kelasNama">Nama Kelas</label>
+                <input type="text" id="kelasNama" placeholder="Contoh: VII-A" required />
+              </div>
+              <div class="form-group">
+                <label for="kelasFase">Fase / Tingkat</label>
+                <input type="text" id="kelasFase" placeholder="Contoh: Fase D" />
+              </div>
+              <div class="form-group">
+                <label for="kelasMapel">Mata Pelajaran Utama</label>
+                <input type="text" id="kelasMapel" placeholder="Contoh: Matematika" />
+              </div>
+              <div class="form-group">
+                <label for="kelasWali">Wali Kelas (Opsional)</label>
+                <input type="text" id="kelasWali" placeholder="Nama Wali Kelas" />
+              </div>
+              <div class="form-group full btn-group">
+                <button type="submit" id="btnSaveKelas" class="btn btn-primary">➕ Tambah Kelas</button>
+                <button type="button" id="btnCancelKelas" class="btn btn-secondary hidden">Batal Edit</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Daftar Kelas</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Kelas</th>
+                    <th>Fase</th>
+                    <th>Mapel</th>
+                    <th>Wali Kelas</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="masterKelasBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab: TP & KKTP -->
+        <div id="subtab-tp" class="subtab-panel">
+          <div class="card">
+            <h3 id="tpFormTitle">Tambah Tujuan Pembelajaran (TP)</h3>
+            <form id="tpForm" class="form-grid">
+              <input type="hidden" id="tpEditIndex" value="-1" />
+              <div class="form-group">
+                <label for="tpKode">Kode TP</label>
+                <input type="text" id="tpKode" placeholder="Contoh: TP-4" required />
+              </div>
+              <div class="form-group">
+                <label for="tpKktp">Nilai KKTP (0-100)</label>
+                <input type="number" id="tpKktp" min="0" max="100" value="75" required />
+              </div>
+              <div class="form-group full">
+                <label for="tpDeskripsiInput">Deskripsi Tujuan Pembelajaran</label>
+                <textarea id="tpDeskripsiInput" rows="2" placeholder="Peserta didik mampu..." required></textarea>
+              </div>
+              <div class="form-group full btn-group">
+                <button type="submit" id="btnSaveTp" class="btn btn-primary">➕ Tambah TP</button>
+                <button type="button" id="btnCancelTp" class="btn btn-secondary hidden">Batal Edit</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Daftar TP & KKTP</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kode TP</th>
+                    <th>Deskripsi Tujuan Pembelajaran</th>
+                    <th>KKTP</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="masterTpBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab: Siswa -->
+        <div id="subtab-siswa" class="subtab-panel">
+          <div class="card">
+            <h3 id="siswaFormTitle">Tambah Siswa Baru</h3>
+            <form id="siswaForm" class="form-grid">
+              <input type="hidden" id="siswaEditIndex" value="-1" />
+              <div class="form-group">
+                <label for="siswaNis">NIS / NISN</label>
+                <input type="text" id="siswaNis" placeholder="Contoh: 2026006" required />
+              </div>
+              <div class="form-group">
+                <label for="siswaNama">Nama Lengkap Siswa</label>
+                <input type="text" id="siswaNama" placeholder="Nama lengkap siswa" required />
+              </div>
+              <div class="form-group">
+                <label for="siswaJk">Jenis Kelamin</label>
+                <select id="siswaJk">
+                  <option value="L">Laki-laki (L)</option>
+                  <option value="P">Perempuan (P)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="siswaKelasSelect">Kelas</label>
+                <select id="siswaKelasSelect"></select>
+              </div>
+              <div class="form-group full btn-group">
+                <button type="submit" id="btnSaveSiswa" class="btn btn-primary">➕ Tambah Siswa</button>
+                <button type="button" id="btnCancelSiswa" class="btn btn-secondary hidden">Batal Edit</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <h3>Daftar Siswa</h3>
+              <div class="form-inline">
+                <label for="filterMasterSiswaKelas">Filter Kelas:</label>
+                <select id="filterMasterSiswaKelas"></select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>NIS</th>
+                    <th>Nama Siswa</th>
+                    <th>L/P</th>
+                    <th>Kelas</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="masterSiswaBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: Absensi Siswa -->
       <section id="tab-absensi" class="tab-panel">
         <div class="card">
           <div class="toolbar">
-            <div class="form-inline">
-              <label for="absensiTanggal">Tanggal:</label>
-              <input type="date" id="absensiTanggal" />
+            <div class="btn-group">
+              <div class="form-inline">
+                <label for="absensiKelas">Kelas:</label>
+                <select id="absensiKelas"></select>
+              </div>
+              <div class="form-inline">
+                <label for="absensiTanggal">Tanggal:</label>
+                <input type="date" id="absensiTanggal" />
+              </div>
             </div>
             <div class="btn-group">
               <button id="btnMarkAllHadir" class="btn btn-secondary">Tandai Semua Hadir</button>
@@ -167,8 +334,9 @@
       <!-- TAB: Jurnal Harian -->
       <section id="tab-jurnal" class="tab-panel">
         <div class="card">
-          <h3>Tambah Entri Jurnal Harian Kelas</h3>
+          <h3 id="jurnalFormTitle">Tambah Entri Jurnal Harian Kelas</h3>
           <form id="jurnalForm" class="form-grid">
+            <input type="hidden" id="jurnalEditId" value="" />
             <div class="form-group">
               <label for="jurnalTanggal">Tanggal</label>
               <input type="date" id="jurnalTanggal" required />
@@ -183,7 +351,7 @@
             </div>
             <div class="form-group">
               <label for="jurnalKelas">Kelas</label>
-              <input type="text" id="jurnalKelas" placeholder="Contoh: VII-A" required />
+              <select id="jurnalKelas"></select>
             </div>
             <div class="form-group full">
               <label for="jurnalTpSelect">Kode TP Terkait</label>
@@ -197,8 +365,9 @@
               <label for="jurnalCatatan">Catatan / Kejadian Khusus / Refleksi</label>
               <textarea id="jurnalCatatan" rows="2" placeholder="Siswa yang perlu pendampingan, kendala, dll."></textarea>
             </div>
-            <div class="form-group full">
-              <button type="submit" class="btn btn-primary">Simpan Jurnal</button>
+            <div class="form-group full btn-group">
+              <button type="submit" id="btnSaveJurnal" class="btn btn-primary">Simpan Jurnal</button>
+              <button type="button" id="btnCancelJurnal" class="btn btn-secondary hidden">Batal Edit</button>
             </div>
           </form>
         </div>
@@ -227,9 +396,15 @@
       <section id="tab-nilai" class="tab-panel">
         <div class="card">
           <div class="toolbar">
-            <div class="form-inline">
-              <label for="filterTp">Pilih TP:</label>
-              <select id="filterTp"></select>
+            <div class="btn-group">
+              <div class="form-inline">
+                <label for="filterNilaiKelas">Kelas:</label>
+                <select id="filterNilaiKelas"></select>
+              </div>
+              <div class="form-inline">
+                <label for="filterTp">Pilih TP:</label>
+                <select id="filterTp"></select>
+              </div>
             </div>
             <div id="kktpBadge" class="badge badge-info">KKTP: -</div>
           </div>
@@ -332,7 +507,7 @@
                 <input type="text" id="metaMapel" placeholder="Matematika" />
               </div>
               <div class="form-group">
-                <label for="metaKelas">Kelas / Fase</label>
+                <label for="metaKelas">Kelas / Fase Utama</label>
                 <input type="text" id="metaKelas" placeholder="Contoh: VII-A / Fase D" />
               </div>
               <div class="form-group">
@@ -367,7 +542,7 @@
         <div class="card">
           <h3>Upload Data dari File Excel (.xlsx)</h3>
           <p class="subtitle">
-            File Excel dapat memiliki sheet: <code>Identitas</code>, <code>Siswa</code>, <code>TP</code>, <code>Absensi</code>, <code>Jurnal</code>, dan <code>Nilai</code>.
+            File Excel dapat memiliki sheet: <code>Identitas</code>, <code>Kelas</code>, <code>Siswa</code>, <code>TP</code>, <code>Absensi</code>, <code>Jurnal</code>, dan <code>Nilai</code>.
             Data yang diimpor langsung tersimpan ke Firebase Cloud Firestore akun Anda.
           </p>
           <div class="upload-zone">

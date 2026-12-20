@@ -1,7 +1,7 @@
 {
-  "name": "Perangkat Guru PWA v3 — Multi-Guru Firebase",
+  "name": "Perangkat Guru PWA v4 — Kelola Data Master & Multi-Guru",
   "short_name": "Perangkat Guru",
-  "description": "Aplikasi perangkat guru multi-user dengan Login Firebase, Cloud Firestore, Absensi, Jurnal Harian, Nilai & Kuis (TP/KKTP), Profil Sekolah, dan Export/Import Excel (.xlsx).",
+  "description": "Aplikasi perangkat guru multi-user dengan Login Firebase, Cloud Firestore, CRUD Kelas/TP/Siswa/Jurnal, Absensi, Nilai & Kuis (TP/KKTP), Profil Sekolah, dan Export/Import Excel (.xlsx).",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f1f5f9",
