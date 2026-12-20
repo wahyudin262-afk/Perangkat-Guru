@@ -1,13 +1,10 @@
-# Aplikasi Perangkat Guru (PWA) — Versi 4 (CRUD Data Master & Multi-Guru Firebase)
+# Aplikasi Perangkat Guru (PWA) — Versi 5 (Multi-Guru Firebase)
 
-Aplikasi web progresif (**PWA**) yang sudah terhubung dengan **Firebase Authentication** dan **Cloud Firestore** (`perangkat-guru-fb1d6`), kini dilengkapi menu lengkap **Input, Edit, dan Hapus (CRUD)** untuk **Kelas**, **TP & KKTP**, **Siswa**, serta **Jurnal Harian**.
+Dikembangkan oleh **Wahyudin Anzatullah, S.Pd**.
 
-## Pembaruan Versi 4
-- **Menu Baru: 🗂️ Data Master (Kelas, TP, Siswa)**:
-  - **Kelola Kelas**: Tambah, Edit, dan Hapus kelas (Nama Kelas, Fase, Mapel, Wali Kelas).
-  - **Kelola TP & KKTP**: Tambah, Edit, dan Hapus Tujuan Pembelajaran beserta nilai KKTP.
-  - **Kelola Siswa**: Tambah, Edit, dan Hapus siswa (NIS, Nama, L/P, Kelas) lengkap dengan filter per kelas.
-- **Edit & Hapus Jurnal Harian** langsung dari tabel riwayat.
-- **Filter Kelas** di menu **Absensi Siswa** dan **Nilai & Kuis (TP/KKTP)**.
-- **Relasi Otomatis**: Mengubah nama kelas, kode TP, atau NIS siswa otomatis memperbarui data terkait di absensi, jurnal, dan nilai.
-- **Export/Import Excel (`.xlsx`)**: Kini menyertakan sheet `Kelas`.
+## Pembaruan Versi 5
+- **Contoh Profil & Administrasi**: Tempat penetapan kota diubah menjadi **Kota Baubau**, mata pelajaran default menjadi **Informatika**.
+- **Catatan Pembuat & Hak Cipta**: Ditambahkan di halaman login dan bagian bawah (footer) aplikasi atas nama **Wahyudin Anzatullah, S.Pd** beserta peringatan agar tidak mengkopi/menyalin hasil karya tanpa izin.
+- **Data Tetap Aman Saat Update File (`index.html`, `style.css`, `script.js`, dll.)**:
+  - Data utama tersimpan di **Firebase Cloud Firestore** (`users/{uid}/perangkat/data`).
+  - Kunci cache `localStorage` dibuat tetap (`perangkat_guru_data_{uid}`) dan mendukung pembacaan data versi lama (`v3`/`v4`) agar data lokal tidak tereset saat pembaruan aplikasi.

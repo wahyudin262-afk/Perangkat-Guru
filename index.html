@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e3a8a" />
-  <title>Perangkat Guru PWA v4 — Kelola Data Master & Multi-Guru Firebase</title>
+  <title>Perangkat Guru PWA v5 — Multi-Guru Firebase</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="assets/icon-192.svg" />
   <link rel="stylesheet" href="style.css" />
@@ -39,6 +39,10 @@
         <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-block">Masuk ke Aplikasi</button>
       </form>
       <p class="auth-note">Setiap akun guru memiliki ruang data terpisah yang aman di Firebase Cloud Firestore.</p>
+      <div class="credit-note">
+        Dikembangkan oleh <strong>Wahyudin Anzatullah, S.Pd</strong>.<br />
+        <span>Hak cipta dilindungi. Dilarang menyalin, menggandakan, atau mendistribusikan ulang karya ini tanpa izin pembuat.</span>
+      </div>
     </div>
   </div>
 
@@ -162,7 +166,7 @@
               </div>
               <div class="form-group">
                 <label for="kelasMapel">Mata Pelajaran Utama</label>
-                <input type="text" id="kelasMapel" placeholder="Contoh: Matematika" />
+                <input type="text" id="kelasMapel" placeholder="Contoh: Informatika" />
               </div>
               <div class="form-group">
                 <label for="kelasWali">Wali Kelas (Opsional)</label>
@@ -347,7 +351,7 @@
             </div>
             <div class="form-group">
               <label for="jurnalMapel">Mata Pelajaran</label>
-              <input type="text" id="jurnalMapel" placeholder="Contoh: Matematika" required />
+              <input type="text" id="jurnalMapel" placeholder="Contoh: Informatika" required />
             </div>
             <div class="form-group">
               <label for="jurnalKelas">Kelas</label>
@@ -464,7 +468,7 @@
               </div>
               <div class="form-group full">
                 <label for="metaAlamat">Alamat Sekolah</label>
-                <input type="text" id="metaAlamat" placeholder="Jl. Pendidikan No. 1, Kecamatan, Kabupaten/Kota" />
+                <input type="text" id="metaAlamat" placeholder="Jl. Pendidikan No. 1, Kecamatan, Kota Baubau" />
               </div>
               <div class="form-group">
                 <label for="metaEmailSekolah">Email / Kontak Sekolah</label>
@@ -504,11 +508,15 @@
             <div class="form-grid">
               <div class="form-group">
                 <label for="metaMapel">Mata Pelajaran</label>
-                <input type="text" id="metaMapel" placeholder="Matematika" />
+                <input type="text" id="metaMapel" placeholder="Informatika" />
               </div>
               <div class="form-group">
-                <label for="metaKelas">Kelas / Fase Utama</label>
-                <input type="text" id="metaKelas" placeholder="Contoh: VII-A / Fase D" />
+                <label for="metaKelas">Kelas / Fase Utama (Sinkron Data Master)</label>
+                <select id="metaKelas"></select>
+              </div>
+              <div class="form-group full">
+                <label>Daftar Kelas dari Data Master</label>
+                <div id="metaKelasListBadges" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;min-height:40px;align-items:center;"></div>
               </div>
               <div class="form-group">
                 <label for="metaSemester">Semester</label>
@@ -523,7 +531,7 @@
               </div>
               <div class="form-group">
                 <label for="metaKota">Tempat Penetapan (Kota/Kab.)</label>
-                <input type="text" id="metaKota" placeholder="Contoh: Pasar Wajo" />
+                <input type="text" id="metaKota" placeholder="Contoh: Kota Baubau" />
               </div>
               <div class="form-group">
                 <label for="metaTanggalTtd">Tanggal Tanda Tangan</label>
@@ -560,6 +568,14 @@
           </div>
         </div>
       </section>
+
+      <!-- Footer Hak Cipta -->
+      <footer class="app-footer">
+        <p>© 2026 <strong>Perangkat Guru PWA</strong> — Dibuat oleh <strong>Wahyudin Anzatullah, S.Pd</strong>.</p>
+        <p class="footer-warning">
+          ⚠️ Peringatan: Dilarang keras mengkopi, menyalin, memodifikasi, atau mendistribusikan ulang kode dan hasil karya orang lain tanpa izin tertulis dari pembuatnya. Hargai hak kekayaan intelektual.
+        </p>
+      </footer>
     </main>
   </div>
 

@@ -84,6 +84,15 @@ body {
 .auth-form { display: flex; flex-direction: column; gap: 12px; }
 .auth-error { background: var(--danger-bg); color: var(--danger-text); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; }
 .auth-note { margin-top: 14px; font-size: 0.78rem; color: var(--muted); text-align: center; }
+.credit-note {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.4;
+}
 .btn-block { width: 100%; justify-content: center; }
 
 /* App Shell */
@@ -124,7 +133,7 @@ body {
 .user-email { font-size: 0.76rem; opacity: 0.85; margin-bottom: 10px; word-break: break-all; }
 
 /* Main Content */
-.main-content { flex: 1; padding: 24px; overflow-x: hidden; }
+.main-content { flex: 1; padding: 24px; overflow-x: hidden; display: flex; flex-direction: column; }
 .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 .topbar-title-wrap { display: flex; align-items: center; gap: 12px; }
 .header-logo { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: #fff; object-fit: contain; padding: 2px; }
@@ -236,6 +245,22 @@ th { background: #f8fafc; font-weight: 600; white-space: nowrap; }
 .upload-zone { margin-top: 12px; padding: 20px; border: 2px dashed #94a3b8; border-radius: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .upload-zone input[type="file"] { display: none; }
 .upload-status { font-size: 0.9rem; color: var(--muted); }
+
+/* App Footer */
+.app-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.footer-warning {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: #b45309;
+}
 
 .toast {
   position: fixed;

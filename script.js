@@ -18,23 +18,23 @@ const DEFAULT_STATE = {
     logoDataUrl: "",
     sekolah: "SMP Negeri Contoh",
     npsn: "40400001",
-    alamat: "Jl. Pendidikan No. 1",
+    alamat: "Jl. Pendidikan No. 1, Kota Baubau",
     emailSekolah: "info@sekolah.sch.id",
     kurikulum: "Kurikulum Merdeka",
-    guru: "Nama Guru Pengajar",
+    guru: "Wahyudin Anzatullah, S.Pd",
     nipGuru: "",
     kepsek: "Nama Kepala Sekolah",
     nipKepsek: "",
-    mapel: "Matematika",
+    mapel: "Informatika",
     kelas: "VII-A / Fase D",
     semester: "Ganjil",
     tahunAjaran: "2026/2027",
-    kota: "Pasar Wajo",
+    kota: "Kota Baubau",
     tanggalTtd: new Date().toISOString().slice(0, 10)
   },
   kelas: [
-    { nama: "VII-A", fase: "Fase D", mapel: "Matematika", wali: "-" },
-    { nama: "VII-B", fase: "Fase D", mapel: "Matematika", wali: "-" }
+    { nama: "VII-A", fase: "Fase D", mapel: "Informatika", wali: "-" },
+    { nama: "VII-B", fase: "Fase D", mapel: "Informatika", wali: "-" }
   ],
   siswa: [
     { nis: "2026001", nama: "Ahmad Fauzan", jk: "L", kelas: "VII-A" },
@@ -44,9 +44,9 @@ const DEFAULT_STATE = {
     { nis: "2026005", nama: "Daffa Mahendra", jk: "L", kelas: "VII-B" }
   ],
   tp: [
-    { kode: "TP-1", deskripsi: "Peserta didik dapat menjelaskan dan melakukan operasi bilangan bulat.", kktp: 75 },
-    { kode: "TP-2", deskripsi: "Peserta didik dapat menyelesaikan masalah kontekstual tentang pecahan.", kktp: 75 },
-    { kode: "TP-3", deskripsi: "Peserta didik dapat memahami konsep rasio dan proporsi.", kktp: 70 }
+    { kode: "TP-1", deskripsi: "Peserta didik mampu memahami konsep berpikir komputasional dan algoritma.", kktp: 75 },
+    { kode: "TP-2", deskripsi: "Peserta didik mampu menggunakan aplikasi perkantoran untuk mengolah data.", kktp: 75 },
+    { kode: "TP-3", deskripsi: "Peserta didik mampu memahami sistem komputer dan jaringan dasar.", kktp: 70 }
   ],
   absensi: [],
   jurnal: [],
@@ -75,8 +75,24 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
 }
 
+// Gunakan kunci localStorage tetap agar data lokal tetap terbaca lintas pembaruan versi (v3/v4/v5)
 function getLocalKey() {
-  return currentUser ? `perangkat_guru_v4_${currentUser.uid}` : "perangkat_guru_v4_guest";
+  return currentUser ? `perangkat_guru_data_${currentUser.uid}` : "perangkat_guru_data_guest";
+}
+
+function getLegacyLocalData(uid) {
+  const keys = [
+    `perangkat_guru_data_${uid}`,
+    `perangkat_guru_v4_${uid}`,
+    `perangkat_guru_v3_${uid}`
+  ];
+  for (const k of keys) {
+    const raw = localStorage.getItem(k);
+    if (raw) {
+      try { return JSON.parse(raw); } catch {}
+    }
+  }
+  return null;
 }
 
 function normalizeState(raw) {
@@ -109,9 +125,9 @@ async function saveState() {
 
 async function loadUserData(user) {
   setSyncBadge("⏳ Memuat cloud...");
-  const localRaw = localStorage.getItem(`perangkat_guru_v4_${user.uid}`);
-  if (localRaw) {
-    try { state = normalizeState(JSON.parse(localRaw)); } catch {}
+  const localParsed = getLegacyLocalData(user.uid);
+  if (localParsed) {
+    state = normalizeState(localParsed);
   }
 
   try {
@@ -119,7 +135,7 @@ async function loadUserData(user) {
     const snap = await getDoc(ref);
     if (snap.exists()) {
       state = normalizeState(snap.data());
-      localStorage.setItem(`perangkat_guru_v4_${user.uid}`, JSON.stringify(state));
+      localStorage.setItem(getLocalKey(), JSON.stringify(state));
     } else {
       state = structuredClone(DEFAULT_STATE);
       state.meta.emailSekolah = user.email || "";
@@ -240,7 +256,8 @@ function renderSelectors() {
     { id: "filterMasterSiswaKelas", includeAll: true },
     { id: "absensiKelas", includeAll: true },
     { id: "jurnalKelas", includeAll: false },
-    { id: "filterNilaiKelas", includeAll: true }
+    { id: "filterNilaiKelas", includeAll: true },
+    { id: "metaKelas", includeAll: false }
   ];
 
   kelasIds.forEach(({ id, includeAll }) => {
@@ -312,7 +329,24 @@ function renderMeta() {
   document.getElementById("metaKepsek").value = m.kepsek || "";
   document.getElementById("metaNipKepsek").value = m.nipKepsek || "";
   document.getElementById("metaMapel").value = m.mapel || "";
-  document.getElementById("metaKelas").value = m.kelas || "";
+  const metaKelasSel = document.getElementById("metaKelas");
+  if (metaKelasSel) {
+    if (m.kelas && [...metaKelasSel.options].some((o) => o.value === m.kelas)) {
+      metaKelasSel.value = m.kelas;
+    } else if (state.kelas.length > 0 && metaKelasSel.options.length > 0) {
+      metaKelasSel.value = state.kelas[0].nama;
+    }
+  }
+  const badgeWrap = document.getElementById("metaKelasListBadges");
+  if (badgeWrap) {
+    if (state.kelas.length === 0) {
+      badgeWrap.innerHTML = '<span class="subtitle">Belum ada kelas di Data Master.</span>';
+    } else {
+      badgeWrap.innerHTML = state.kelas
+        .map((k) => `<span class="badge badge-info">${k.nama}${k.fase ? " • " + k.fase : ""}</span>`)
+        .join("");
+    }
+  }
   document.getElementById("metaSemester").value = m.semester || "Ganjil";
   document.getElementById("metaTahunAjaran").value = m.tahunAjaran || "";
   document.getElementById("metaKota").value = m.kota || "";
@@ -888,8 +922,8 @@ document.getElementById("btnClearAll").addEventListener("click", async () => {
 });
 
 function renderAll() {
-  renderMeta();
   renderSelectors();
+  renderMeta();
   renderDashboard();
   renderMasterKelas();
   renderMasterTp();
