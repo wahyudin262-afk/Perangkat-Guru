@@ -1,28 +1,18 @@
-# Aplikasi Perangkat Guru (PWA) — Versi 6 (Multi-Guru Firebase)
+# Aplikasi Perangkat Guru (PWA) — Versi 7 (UI Sesuai Mockup HP & Laptop)
 
 Dikembangkan oleh **Wahyudin Anzatullah, S.Pd**.
 
-## Fitur Utama & Pembaruan Versi 6
-- **Ramah Pengguna & Responsif (HP & Laptop)**:
-  - **Bottom Navigation Bar** khusus di HP agar guru mudah berpindah menu dengan satu jempol.
-  - **Kartu Akses Cepat (Quick Access)** di Dashboard sehingga guru langsung paham fungsi aplikasi sejak pertama kali membuka.
-  - **Sidebar rapi** untuk tampilan Laptop / Desktop.
-- **Sinkronisasi Cloud & Offline Ready**:
-  - Data utama tersimpan aman di **Firebase Cloud Firestore** (`users/{uid}/perangkat/data`).
-  - Cache lokal otomatis di `localStorage` (`perangkat_guru_data_{uid}`) mendukung pembacaan data versi lama (`v3`/`v4`/`v5`).
-- **Manajemen Lengkap**:
-  - Data Master (Kelas, Tujuan Pembelajaran / TP & KKTP, Siswa).
-  - Absensi Siswa harian.
-  - Jurnal Harian Kelas (tambah, edit, hapus).
-  - Nilai & Kuis (otomatis hitung rata-rata & status Lulus/Remedial).
-  - Profil Sekolah & Upload Logo.
-  - Import & Export Excel (`.xlsx`) menggunakan SheetJS.
-
-## Struktur Paket
-- `index.html` — Struktur utama halaman & antarmuka aplikasi.
-- `style.css` — Desain responsif (Desktop & Mobile Bottom Navigation).
-- `script.js` — Logika aplikasi, CRUD, sinkronisasi Firebase, dan Excel.
-- `firebase-config.js` — Konfigurasi proyek Firebase.
-- `sw.js` — Service Worker untuk dukungan offline & caching PWA.
-- `manifest.webmanifest` — Manifest agar aplikasi bisa di-install di HP/Laptop.
-- `assets/` — Ikon aplikasi (`icon-192.svg` dan `icon-512.svg`).
+## Pembaruan Versi 7
+- **Tampilan HP & Laptop disesuaikan dengan mockup desain**:
+  - **Mobile (HP)**:
+    - Header biru tua dengan salam personal guru (`Halo, [Nama Guru]`) dan nama sekolah.
+    - Grid **Quick Access** 2x3 (Ringkasan, Kelas & Siswa, Absensi Hari Ini, Jurnal Harian, Nilai & KKTP, Import/Export .xlsx).
+    - Panel **Interactive Metrics** dengan kartu pastel lembut (Kelas, Siswa, TP, Lulus hijau, Remedial merah).
+    - Bar status sinkronisasi hijau lembut tepat di atas **Bottom Navigation**.
+  - **Desktop (Laptop)**:
+    - Sidebar biru tua rapi di sisi kiri dengan logo & navigasi bersih.
+    - Topbar putih bersih di bagian atas dengan info sekolah, tombol Template Excel & Ekspor Laporan `.xlsx`.
+    - Kartu sambutan **Selamat Datang di Perangkat Guru — Dashboard Utama**.
+    - 5 kartu statistik pastel (Total Kelas, Total Siswa, TP, Lulus KKTP, Remedial).
+    - Panel **Kemajuan & Ketercapaian TP** lengkap dengan progress bar berwarna dan tabel status.
+- **Perbaikan Cache PWA**: Versi cache dinaikkan ke `perangkat-guru-cache-v7` agar browser HP/Laptop langsung memuat tampilan terbaru.

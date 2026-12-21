@@ -66,7 +66,7 @@ function setSyncBadge(text) {
   const el = document.getElementById("syncBadge");
   const elMob = document.getElementById("syncBadgeMobile");
   if (el) el.textContent = text;
-  if (elMob) elMob.textContent = text;
+  if (elMob) elMob.textContent = `${text} (Aman Offline)`;
 }
 
 function showToast(msg) {
@@ -117,7 +117,7 @@ async function saveState() {
     setSyncBadge("⏳ Menyimpan...");
     const ref = doc(db, "users", currentUser.uid, "perangkat", "data");
     await setDoc(ref, { ...state, updatedAt: new Date().toISOString() });
-    setSyncBadge("☁️ Tersinkron");
+    setSyncBadge("☁️ Tersinkronisasi");
   } catch (err) {
     console.error("Firestore save error:", err);
     setSyncBadge("⚠️ Tersimpan lokal");
@@ -140,7 +140,7 @@ async function loadUserData(user) {
       state.meta.emailSekolah = user.email || "";
       await setDoc(ref, { ...state, updatedAt: new Date().toISOString() });
     }
-    setSyncBadge("☁️ Tersinkron");
+    setSyncBadge("☁️ Tersinkronisasi");
   } catch (err) {
     console.error("Firestore load error:", err);
     setSyncBadge("⚠️ Mode offline");
@@ -189,6 +189,7 @@ document.getElementById("authForm").addEventListener("submit", async (e) => {
 });
 
 document.getElementById("btnLogout").addEventListener("click", async () => { await signOut(auth); });
+document.getElementById("btnMobileProfile").addEventListener("click", () => switchTab("administrasi"));
 
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
@@ -213,17 +214,6 @@ function getStatusKktp(avg, kktp) {
   return avg >= kktp ? "Lulus" : "Remedial";
 }
 
-// Navigation (Sidebar, Bottom Nav, Quick Cards)
-const tabTitles = {
-  dashboard: "Dashboard Ringkasan",
-  master: "Data Master (Kelas, TP & Siswa)",
-  absensi: "Absensi Siswa",
-  jurnal: "Jurnal Harian Kelas",
-  nilai: "Nilai & Kuis (TP & KKTP)",
-  administrasi: "Profil & Administrasi",
-  data: "Import / Export Excel (.xlsx)"
-};
-
 function switchTab(tab) {
   document.querySelectorAll(".nav-btn, .bottom-nav-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === tab);
@@ -231,7 +221,6 @@ function switchTab(tab) {
   document.querySelectorAll(".tab-panel").forEach((p) => {
     p.classList.toggle("active", p.id === `tab-${tab}`);
   });
-  document.getElementById("pageTitle").textContent = tabTitles[tab] || "Perangkat Guru";
   window.scrollTo({ top: 0, behavior: "smooth" });
   renderAll();
 }
@@ -240,11 +229,11 @@ document.querySelectorAll(".nav-btn, .bottom-nav-btn").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
-document.querySelectorAll(".quick-card[data-goto]").forEach((card) => {
-  card.addEventListener("click", () => switchTab(card.dataset.goto));
+document.querySelectorAll("[data-goto]").forEach((el) => {
+  el.addEventListener("click", () => switchTab(el.dataset.goto));
 });
 
-// Subtabs (Data Master)
+// Subtabs
 document.querySelectorAll(".subtab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const sub = btn.dataset.subtab;
@@ -309,19 +298,18 @@ function renderMeta() {
   const m = state.meta;
   const logoSrc = m.logoDataUrl || DEFAULT_LOGO;
   document.getElementById("sidebarLogo").src = logoSrc;
+  document.getElementById("mobileLogo").src = logoSrc;
   document.getElementById("adminLogoPreview").src = logoSrc;
-  document.getElementById("sidebarSchoolName").textContent = m.sekolah || "Perangkat Guru";
 
-  const headerLogo = document.getElementById("headerLogo");
-  if (m.logoDataUrl) {
-    headerLogo.src = m.logoDataUrl;
-    headerLogo.classList.remove("hidden");
-  } else {
-    headerLogo.classList.add("hidden");
-  }
+  document.getElementById("desktopSchoolName").textContent = m.sekolah || "Perangkat Guru";
+  document.getElementById("desktopSubtitle").textContent = `${m.kurikulum || "Kurikulum Merdeka"} • ${m.semester} ${m.tahunAjaran}`;
+  document.getElementById("desktopGuruName").textContent = m.guru || "Guru";
+  document.getElementById("desktopDateLabel").textContent = new Date().toLocaleDateString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
 
-  document.getElementById("classSubtitle").textContent =
-    `${m.sekolah} • ${m.mapel} (${m.kelas}) • ${m.semester} ${m.tahunAjaran}`;
+  document.getElementById("mobileGreetingText").textContent = `Halo, ${m.guru || "Bapak/Ibu Guru"} 👋`;
+  document.getElementById("mobileSchoolName").textContent = m.sekolah || "Perangkat Guru";
 
   document.getElementById("metaSekolah").value = m.sekolah || "";
   document.getElementById("metaNpsn").value = m.npsn || "";
@@ -371,7 +359,9 @@ function renderDashboard() {
 
   let lulusCount = 0, remedialCount = 0;
   const tbody = document.getElementById("dashboardTpBody");
+  const barWrap = document.getElementById("tpProgressBars");
   tbody.innerHTML = "";
+  barWrap.innerHTML = "";
 
   state.tp.forEach((tp) => {
     const rows = state.nilai.filter((n) => n.tpKode === tp.kode);
@@ -382,15 +372,26 @@ function renderDashboard() {
       if (avg >= tp.kktp) { tpLulus++; lulusCount++; }
       else { tpRem++; remedialCount++; }
     });
-    const mean = rows.length ? (sum / rows.length).toFixed(1) : "-";
+    const mean = rows.length ? Number((sum / rows.length).toFixed(1)) : 0;
+    const isLulus = rows.length ? mean >= tp.kktp : false;
+    const statusText = rows.length ? (isLulus ? "Lulus" : "Remedial") : "Belum ada nilai";
+    const statusClass = rows.length ? (isLulus ? "badge-lulus" : "badge-remedial") : "badge-info";
+
+    const barDiv = document.createElement("div");
+    barDiv.className = "tp-bar-item";
+    barDiv.innerHTML = `
+      <label><span>${tp.kode} (KKTP ${tp.kktp})</span><span>${rows.length ? mean + "%" : "-"}</span></label>
+      <div class="tp-bar-track"><div class="tp-bar-fill ${rows.length ? (isLulus ? "lulus" : "remedial") : ""}" style="width:${rows.length ? Math.min(100, mean) : 0}%"></div></div>
+    `;
+    barWrap.appendChild(barDiv);
+
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>${tp.kode}</strong></td>
       <td>${tp.deskripsi}</td>
       <td>${tp.kktp}</td>
-      <td>${mean}</td>
-      <td><span class="badge badge-lulus">${tpLulus}</span></td>
-      <td><span class="badge badge-remedial">${tpRem}</span></td>
+      <td>${rows.length ? mean : "-"}</td>
+      <td><span class="badge ${statusClass}">${statusText}</span></td>
     `;
     tbody.appendChild(tr);
   });
