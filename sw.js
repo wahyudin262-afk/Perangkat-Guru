@@ -1,4 +1,4 @@
-const CACHE_NAME = "perangkat-guru-cache-v9";
+const CACHE_NAME = "perangkat-guru-cache-v10";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,8 +6,9 @@ const ASSETS = [
   "./firebase-config.js",
   "./script.js",
   "./manifest.webmanifest",
-  "./assets/icon-192.svg",
-  "./assets/icon-512.svg"
+  "./assets/icon-guru.png",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

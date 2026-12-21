@@ -16,7 +16,7 @@ import {
   setDoc
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-const DEFAULT_LOGO = "assets/icon-192.svg";
+const DEFAULT_LOGO = "assets/icon-guru.png";
 
 const DEFAULT_STATE = {
   meta: {
