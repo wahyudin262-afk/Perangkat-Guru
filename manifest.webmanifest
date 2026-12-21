@@ -1,14 +1,21 @@
 {
-  "name": "Perangkat Guru PWA v4 — Kelola Data Master & Multi-Guru",
+  "name": "Perangkat Guru PWA",
   "short_name": "Perangkat Guru",
-  "description": "Aplikasi perangkat guru multi-user dengan Login Firebase, Cloud Firestore, CRUD Kelas/TP/Siswa/Jurnal, Absensi, Nilai & Kuis (TP/KKTP), Profil Sekolah, dan Export/Import Excel (.xlsx).",
+  "description": "Aplikasi Administrasi Guru Kurikulum Merdeka — Cloud & Offline Ready",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f1f5f9",
   "theme_color": "#1e3a8a",
-  "lang": "id",
   "icons": [
-    { "src": "assets/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
-    { "src": "assets/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "assets/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "assets/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
   ]
 }

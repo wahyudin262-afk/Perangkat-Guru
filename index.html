@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e3a8a" />
-  <title>Perangkat Guru PWA v5 — Multi-Guru Firebase</title>
+  <title>Perangkat Guru PWA v6 — Multi-Guru Firebase</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="assets/icon-192.svg" />
   <link rel="stylesheet" href="style.css" />
-  <!-- SheetJS untuk baca & ekspor file .xlsx -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -18,7 +17,7 @@
       <div class="auth-brand">
         <img src="assets/icon-192.svg" alt="Logo" />
         <h1>Perangkat Guru</h1>
-        <p class="subtitle">Multi-Guru • Cloud Firestore & Offline Ready</p>
+        <p class="subtitle">Kelola Kelas, Absensi, Jurnal & Nilai dengan Mudah</p>
       </div>
 
       <div class="auth-tabs">
@@ -48,7 +47,7 @@
 
   <!-- MAIN APP SHELL -->
   <div id="appShell" class="app-shell hidden">
-    <!-- Sidebar -->
+    <!-- Sidebar (Desktop) -->
     <aside class="sidebar">
       <div class="brand">
         <img id="sidebarLogo" src="assets/icon-192.svg" alt="Logo Sekolah" class="brand-logo" />
@@ -60,12 +59,12 @@
 
       <nav class="nav-menu">
         <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
-        <button class="nav-btn" data-tab="master">🗂️ Data Master (Kelas, TP, Siswa)</button>
+        <button class="nav-btn" data-tab="master">🗂️ Data Master</button>
         <button class="nav-btn" data-tab="absensi">✅ Absensi Siswa</button>
         <button class="nav-btn" data-tab="jurnal">📓 Jurnal Harian</button>
-        <button class="nav-btn" data-tab="nilai">📝 Nilai & Kuis (TP)</button>
-        <button class="nav-btn" data-tab="administrasi">🏫 Profil & Administrasi</button>
-        <button class="nav-btn" data-tab="data">📂 Import / Export .xlsx</button>
+        <button class="nav-btn" data-tab="nilai">📝 Nilai & Kuis</button>
+        <button class="nav-btn" data-tab="administrasi">🏫 Profil & Admin</button>
+        <button class="nav-btn" data-tab="data">📂 Import / Export</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -94,6 +93,38 @@
 
       <!-- TAB: Dashboard -->
       <section id="tab-dashboard" class="tab-panel active">
+        <div class="welcome-banner">
+          <div>
+            <h3>Selamat Datang di Perangkat Guru 👋</h3>
+            <p>Aplikasi sederhana untuk mengelola Kelas, Absensi, Jurnal Harian, dan Nilai Siswa.</p>
+          </div>
+          <div id="syncBadgeMobile" class="sync-badge-mobile">☁️ Tersinkron</div>
+        </div>
+
+        <!-- Quick Access Cards -->
+        <div class="quick-grid">
+          <button type="button" class="quick-card" data-goto="absensi">
+            <span class="quick-icon">✅</span>
+            <strong>Absensi Hari Ini</strong>
+            <small>Catat kehadiran siswa</small>
+          </button>
+          <button type="button" class="quick-card" data-goto="jurnal">
+            <span class="quick-icon">📓</span>
+            <strong>Jurnal Harian</strong>
+            <small>Tulis materi mengajar</small>
+          </button>
+          <button type="button" class="quick-card" data-goto="nilai">
+            <span class="quick-icon">📝</span>
+            <strong>Nilai & KKTP</strong>
+            <small>Input kuis & tugas</small>
+          </button>
+          <button type="button" class="quick-card" data-goto="master">
+            <span class="quick-icon">🗂️</span>
+            <strong>Kelas & Siswa</strong>
+            <small>Kelola data master</small>
+          </button>
+        </div>
+
         <div class="stats-grid">
           <div class="stat-card">
             <span class="stat-label">Total Kelas</span>
@@ -142,7 +173,7 @@
         </div>
       </section>
 
-      <!-- TAB: Data Master (Kelas, TP, Siswa) -->
+      <!-- TAB: Data Master -->
       <section id="tab-master" class="tab-panel">
         <div class="subtabs">
           <button type="button" class="subtab-btn active" data-subtab="kelas">🏫 Kelola Kelas</button>
@@ -150,7 +181,6 @@
           <button type="button" class="subtab-btn" data-subtab="siswa">👥 Kelola Siswa</button>
         </div>
 
-        <!-- Subtab: Kelas -->
         <div id="subtab-kelas" class="subtab-panel active">
           <div class="card">
             <h3 id="kelasFormTitle">Tambah Kelas Baru</h3>
@@ -183,14 +213,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Nama Kelas</th>
-                    <th>Fase</th>
-                    <th>Mapel</th>
-                    <th>Wali Kelas</th>
-                    <th>Aksi</th>
-                  </tr>
+                  <tr><th>No</th><th>Nama Kelas</th><th>Fase</th><th>Mapel</th><th>Wali Kelas</th><th>Aksi</th></tr>
                 </thead>
                 <tbody id="masterKelasBody"></tbody>
               </table>
@@ -198,7 +221,6 @@
           </div>
         </div>
 
-        <!-- Subtab: TP & KKTP -->
         <div id="subtab-tp" class="subtab-panel">
           <div class="card">
             <h3 id="tpFormTitle">Tambah Tujuan Pembelajaran (TP)</h3>
@@ -227,12 +249,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr>
-                    <th>Kode TP</th>
-                    <th>Deskripsi Tujuan Pembelajaran</th>
-                    <th>KKTP</th>
-                    <th>Aksi</th>
-                  </tr>
+                  <tr><th>Kode TP</th><th>Deskripsi Tujuan Pembelajaran</th><th>KKTP</th><th>Aksi</th></tr>
                 </thead>
                 <tbody id="masterTpBody"></tbody>
               </table>
@@ -240,7 +257,6 @@
           </div>
         </div>
 
-        <!-- Subtab: Siswa -->
         <div id="subtab-siswa" class="subtab-panel">
           <div class="card">
             <h3 id="siswaFormTitle">Tambah Siswa Baru</h3>
@@ -282,14 +298,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>NIS</th>
-                    <th>Nama Siswa</th>
-                    <th>L/P</th>
-                    <th>Kelas</th>
-                    <th>Aksi</th>
-                  </tr>
+                  <tr><th>No</th><th>NIS</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Aksi</th></tr>
                 </thead>
                 <tbody id="masterSiswaBody"></tbody>
               </table>
@@ -298,7 +307,7 @@
         </div>
       </section>
 
-      <!-- TAB: Absensi Siswa -->
+      <!-- TAB: Absensi -->
       <section id="tab-absensi" class="tab-panel">
         <div class="card">
           <div class="toolbar">
@@ -317,17 +326,10 @@
               <button id="btnSaveAbsensi" class="btn btn-primary">Simpan Absensi</button>
             </div>
           </div>
-
           <div class="table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>No</th>
-                  <th>NIS</th>
-                  <th>Nama Siswa</th>
-                  <th>Status Kehadiran</th>
-                  <th>Keterangan</th>
-                </tr>
+                <tr><th>No</th><th>NIS</th><th>Nama Siswa</th><th>Status Kehadiran</th><th>Keterangan</th></tr>
               </thead>
               <tbody id="absensiBody"></tbody>
             </table>
@@ -335,7 +337,7 @@
         </div>
       </section>
 
-      <!-- TAB: Jurnal Harian -->
+      <!-- TAB: Jurnal -->
       <section id="tab-jurnal" class="tab-panel">
         <div class="card">
           <h3 id="jurnalFormTitle">Tambah Entri Jurnal Harian Kelas</h3>
@@ -375,20 +377,12 @@
             </div>
           </form>
         </div>
-
         <div class="card">
           <h3>Riwayat Jurnal Harian</h3>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th>Jam</th>
-                  <th>Mapel / Kelas</th>
-                  <th>TP</th>
-                  <th>Materi & Catatan</th>
-                  <th>Aksi</th>
-                </tr>
+                <tr><th>Tanggal</th><th>Jam</th><th>Mapel / Kelas</th><th>TP</th><th>Materi & Catatan</th><th>Aksi</th></tr>
               </thead>
               <tbody id="jurnalBody"></tbody>
             </table>
@@ -396,7 +390,7 @@
         </div>
       </section>
 
-      <!-- TAB: Nilai & Kuis (TP/KKTP) -->
+      <!-- TAB: Nilai -->
       <section id="tab-nilai" class="tab-panel">
         <div class="card">
           <div class="toolbar">
@@ -413,19 +407,12 @@
             <div id="kktpBadge" class="badge badge-info">KKTP: -</div>
           </div>
           <p id="tpDeskripsi" class="tp-desc"></p>
-
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>No</th>
-                  <th>NIS</th>
-                  <th>Nama Siswa</th>
-                  <th>Nilai Kuis</th>
-                  <th>Nilai Tugas/Formatif</th>
-                  <th>Nilai Sumatif</th>
-                  <th>Rata-rata</th>
-                  <th>Status KKTP</th>
+                  <th>No</th><th>NIS</th><th>Nama Siswa</th><th>Nilai Kuis</th>
+                  <th>Nilai Tugas/Formatif</th><th>Nilai Sumatif</th><th>Rata-rata</th><th>Status KKTP</th>
                 </tr>
               </thead>
               <tbody id="nilaiBody"></tbody>
@@ -437,7 +424,7 @@
         </div>
       </section>
 
-      <!-- TAB: Profil & Administrasi Pendukung -->
+      <!-- TAB: Profil & Administrasi -->
       <section id="tab-administrasi" class="tab-panel">
         <div class="card">
           <h3>Logo Sekolah</h3>
@@ -551,7 +538,6 @@
           <h3>Upload Data dari File Excel (.xlsx)</h3>
           <p class="subtitle">
             File Excel dapat memiliki sheet: <code>Identitas</code>, <code>Kelas</code>, <code>Siswa</code>, <code>TP</code>, <code>Absensi</code>, <code>Jurnal</code>, dan <code>Nilai</code>.
-            Data yang diimpor langsung tersimpan ke Firebase Cloud Firestore akun Anda.
           </p>
           <div class="upload-zone">
             <input type="file" id="xlsxFileInput" accept=".xlsx,.xls" />
@@ -559,7 +545,6 @@
             <span id="uploadStatus" class="upload-status">Belum ada file dipilih</span>
           </div>
         </div>
-
         <div class="card">
           <h3>Manajemen Data Akun</h3>
           <div class="btn-group">
@@ -569,14 +554,23 @@
         </div>
       </section>
 
-      <!-- Footer Hak Cipta -->
+      <!-- Footer -->
       <footer class="app-footer">
         <p>© 2026 <strong>Perangkat Guru PWA</strong> — Dibuat oleh <strong>Wahyudin Anzatullah, S.Pd</strong>.</p>
         <p class="footer-warning">
-          ⚠️ Peringatan: Dilarang keras mengkopi, menyalin, memodifikasi, atau mendistribusikan ulang kode dan hasil karya orang lain tanpa izin tertulis dari pembuatnya. Hargai hak kekayaan intelektual.
+          ⚠️ Peringatan: Dilarang keras mengkopi, menyalin, memodifikasi, atau mendistribusikan ulang kode dan hasil karya orang lain tanpa izin tertulis dari pembuatnya.
         </p>
       </footer>
     </main>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav">
+      <button class="bottom-nav-btn active" data-tab="dashboard"><span>📊</span><small>Beranda</small></button>
+      <button class="bottom-nav-btn" data-tab="master"><span>🗂️</span><small>Master</small></button>
+      <button class="bottom-nav-btn" data-tab="absensi"><span>✅</span><small>Absensi</small></button>
+      <button class="bottom-nav-btn" data-tab="jurnal"><span>📓</span><small>Jurnal</small></button>
+      <button class="bottom-nav-btn" data-tab="nilai"><span>📝</span><small>Nilai</small></button>
+    </nav>
   </div>
 
   <div id="toast" class="toast hidden"></div>
