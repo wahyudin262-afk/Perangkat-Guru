@@ -1,18 +1,10 @@
-# Aplikasi Perangkat Guru (PWA) — Versi 7 (UI Sesuai Mockup HP & Laptop)
+# Aplikasi Perangkat Guru (PWA) — Versi 9
 
 Dikembangkan oleh **Wahyudin Anzatullah, S.Pd**.
 
-## Pembaruan Versi 7
-- **Tampilan HP & Laptop disesuaikan dengan mockup desain**:
-  - **Mobile (HP)**:
-    - Header biru tua dengan salam personal guru (`Halo, [Nama Guru]`) dan nama sekolah.
-    - Grid **Quick Access** 2x3 (Ringkasan, Kelas & Siswa, Absensi Hari Ini, Jurnal Harian, Nilai & KKTP, Import/Export .xlsx).
-    - Panel **Interactive Metrics** dengan kartu pastel lembut (Kelas, Siswa, TP, Lulus hijau, Remedial merah).
-    - Bar status sinkronisasi hijau lembut tepat di atas **Bottom Navigation**.
-  - **Desktop (Laptop)**:
-    - Sidebar biru tua rapi di sisi kiri dengan logo & navigasi bersih.
-    - Topbar putih bersih di bagian atas dengan info sekolah, tombol Template Excel & Ekspor Laporan `.xlsx`.
-    - Kartu sambutan **Selamat Datang di Perangkat Guru — Dashboard Utama**.
-    - 5 kartu statistik pastel (Total Kelas, Total Siswa, TP, Lulus KKTP, Remedial).
-    - Panel **Kemajuan & Ketercapaian TP** lengkap dengan progress bar berwarna dan tabel status.
-- **Perbaikan Cache PWA**: Versi cache dinaikkan ke `perangkat-guru-cache-v7` agar browser HP/Laptop langsung memuat tampilan terbaru.
+## Pembaruan Versi 9
+- **Perbaikan Tampilan Menu Jurnal di HP**: Mencegah elemen form, dropdown, dan tabel melebar keluar layar HP (`overflow-x: hidden`, `width: 100%`, `min-width: 0`, dan scroll internal khusus pada tabel riwayat jurnal).
+- **Tombol Reset Password di Halaman Login**: Guru yang lupa password dapat langsung menekan **Lupa Password? Kirim Link Reset** untuk menerima tautan reset dari Firebase Auth tanpa kehilangan data.
+- **Fitur Ganti Email & Password di Tab Profil & Administrasi**: Guru dapat mengubah email login, mengganti password langsung, atau mengirim tautan reset password dengan konfirmasi — **seluruh data tetap utuh** karena terikat pada UID akun Firebase.
+- **Banner & Tombol Install Khusus HP**: Muncul otomatis di browser HP dan otomatis menghilang setelah aplikasi terinstall (`display-mode: standalone`, `navigator.standalone`, dan event `appinstalled`).
+- **Cache PWA**: Diperbarui ke `perangkat-guru-cache-v9`.

@@ -3,7 +3,12 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut
+  signOut,
+  sendPasswordResetEmail,
+  updateEmail,
+  updatePassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 import {
   doc,
@@ -187,6 +192,104 @@ document.getElementById("authForm").addEventListener("submit", async (e) => {
     authSubmitBtn.disabled = false;
   }
 });
+
+// Reset Password (Auth Screen)
+const btnForgotPassword = document.getElementById("btnForgotPassword");
+const resetBox = document.getElementById("resetBox");
+const btnCancelResetBox = document.getElementById("btnCancelResetBox");
+const btnSendResetEmail = document.getElementById("btnSendResetEmail");
+
+if (btnForgotPassword) {
+  btnForgotPassword.addEventListener("click", () => {
+    resetBox.classList.toggle("hidden");
+    const curEmail = document.getElementById("authEmail").value.trim();
+    if (curEmail) document.getElementById("resetEmailInput").value = curEmail;
+  });
+}
+if (btnCancelResetBox) {
+  btnCancelResetBox.addEventListener("click", () => resetBox.classList.add("hidden"));
+}
+if (btnSendResetEmail) {
+  btnSendResetEmail.addEventListener("click", async () => {
+    const email = document.getElementById("resetEmailInput").value.trim();
+    if (!email) return showToast("Masukkan email terlebih dahulu.");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showToast(`Link reset password telah dikirim ke ${email}. Data Anda tetap aman.`);
+      resetBox.classList.add("hidden");
+    } catch (err) {
+      authError.textContent = "Gagal mengirim reset password: " + err.message.replace("Firebase: ", "");
+      authError.classList.remove("hidden");
+    }
+  });
+}
+
+// Account Security inside Tab Administrasi (Change Email / Reset Password without losing data)
+function showAccountMsg(msg, isError = false) {
+  const el = document.getElementById("accountSecurityMsg");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  el.style.background = isError ? "var(--danger-bg)" : "var(--success-bg)";
+  el.style.color = isError ? "var(--danger-text)" : "var(--success-text)";
+}
+
+const btnAdminResetPass = document.getElementById("btnAdminResetPass");
+if (btnAdminResetPass) {
+  btnAdminResetPass.addEventListener("click", async () => {
+    if (!currentUser?.email) return showAccountMsg("Tidak ada email akun aktif.", true);
+    try {
+      await sendPasswordResetEmail(auth, currentUser.email);
+      showAccountMsg(`Tautan reset password berhasil dikirim ke ${currentUser.email}. Data Anda tetap aman dan tidak berubah.`);
+      showToast("Link reset password terkirim!");
+    } catch (err) {
+      showAccountMsg("Gagal mengirim link reset: " + err.message.replace("Firebase: ", ""), true);
+    }
+  });
+}
+
+const btnChangeEmail = document.getElementById("btnChangeEmail");
+if (btnChangeEmail) {
+  btnChangeEmail.addEventListener("click", async () => {
+    const newEmail = document.getElementById("accountNewEmail").value.trim();
+    const curPass = document.getElementById("accountCurrentPass").value;
+    if (!newEmail || !curPass) {
+      return showAccountMsg("Isi Email Baru dan Password Saat Ini untuk konfirmasi.", true);
+    }
+    try {
+      const cred = EmailAuthProvider.credential(currentUser.email, curPass);
+      await reauthenticateWithCredential(currentUser, cred);
+      await updateEmail(currentUser, newEmail);
+      document.getElementById("userEmailLabel").textContent = newEmail;
+      showAccountMsg(`Berhasil! Email akun telah diubah ke ${newEmail}. Seluruh data Anda tetap utuh.`);
+      showToast("Email akun berhasil diperbarui!");
+    } catch (err) {
+      showAccountMsg("Gagal mengubah email: " + err.message.replace("Firebase: ", ""), true);
+    }
+  });
+}
+
+const btnChangePassword = document.getElementById("btnChangePassword");
+if (btnChangePassword) {
+  btnChangePassword.addEventListener("click", async () => {
+    const curPass = document.getElementById("accountCurrentPass").value;
+    const newPass = document.getElementById("accountNewPass").value;
+    if (!curPass || newPass.length < 6) {
+      return showAccountMsg("Isi Password Saat Ini dan Password Baru (minimal 6 karakter).", true);
+    }
+    try {
+      const cred = EmailAuthProvider.credential(currentUser.email, curPass);
+      await reauthenticateWithCredential(currentUser, cred);
+      await updatePassword(currentUser, newPass);
+      document.getElementById("accountNewPass").value = "";
+      document.getElementById("accountCurrentPass").value = "";
+      showAccountMsg("Berhasil! Password akun Anda telah diperbarui. Seluruh data Anda tetap utuh.");
+      showToast("Password berhasil diperbarui!");
+    } catch (err) {
+      showAccountMsg("Gagal mengubah password: " + err.message.replace("Firebase: ", ""), true);
+    }
+  });
+}
 
 document.getElementById("btnLogout").addEventListener("click", async () => { await signOut(auth); });
 document.getElementById("btnMobileProfile").addEventListener("click", () => switchTab("administrasi"));
@@ -1030,23 +1133,67 @@ document.getElementById("xlsxFileInput").addEventListener("change", async (e) =>
   }
 });
 
-// PWA Service Worker & Install
+// PWA Service Worker & Install (Auto-hide after installed)
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+
+function isAppInstalled() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+         window.navigator.standalone === true;
+}
+
+function hideInstallUI() {
+  const deskBtn = document.getElementById("btnInstall");
+  const mobBanner = document.getElementById("mobileInstallBanner");
+  if (deskBtn) deskBtn.classList.add("hidden");
+  if (mobBanner) mobBanner.classList.add("hidden");
+}
+
+function showInstallUI() {
+  if (isAppInstalled()) {
+    hideInstallUI();
+    return;
+  }
+  const deskBtn = document.getElementById("btnInstall");
+  const mobBanner = document.getElementById("mobileInstallBanner");
+  if (deskBtn) deskBtn.classList.remove("hidden");
+  if (mobBanner) mobBanner.classList.remove("hidden");
+}
+
+if (isAppInstalled()) {
+  hideInstallUI();
+}
+
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  document.getElementById("btnInstall").classList.remove("hidden");
+  showInstallUI();
 });
-document.getElementById("btnInstall").addEventListener("click", async () => {
+
+async function triggerInstall() {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
+  const { outcome } = await deferredPrompt.userChoice;
   deferredPrompt = null;
-  document.getElementById("btnInstall").classList.add("hidden");
+  if (outcome === "accepted") {
+    hideInstallUI();
+    showToast("Aplikasi sedang diinstall ke perangkat Anda!");
+  }
+}
+
+document.getElementById("btnInstall").addEventListener("click", triggerInstall);
+document.getElementById("btnMobileInstall").addEventListener("click", triggerInstall);
+document.getElementById("btnDismissInstall").addEventListener("click", () => {
+  document.getElementById("mobileInstallBanner").classList.add("hidden");
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  hideInstallUI();
+  showToast("Perangkat Guru berhasil terinstall di perangkat Anda!");
 });
 
 document.getElementById("jurnalTanggal").value = new Date().toISOString().slice(0, 10);

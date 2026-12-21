@@ -1,4 +1,4 @@
-const CACHE_NAME = "perangkat-guru-cache-v7";
+const CACHE_NAME = "perangkat-guru-cache-v9";
 const ASSETS = [
   "./",
   "./index.html",
