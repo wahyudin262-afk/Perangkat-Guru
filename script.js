@@ -1047,17 +1047,23 @@ function buildWorkbook() {
   return wb;
 }
 
-document.getElementById("btnExportXlsx").addEventListener("click", () => {
+function handleExportXlsx() {
   if (typeof XLSX === "undefined") return showToast("Library SheetJS belum termuat.");
   const fname = `Laporan_Perangkat_Guru_${new Date().toISOString().slice(0, 10)}.xlsx`;
   XLSX.writeFile(buildWorkbook(), fname);
   showToast(`File ${fname} berhasil diunduh!`);
-});
-document.getElementById("btnDownloadTemplate").addEventListener("click", () => {
+}
+
+function handleDownloadTemplate() {
   if (typeof XLSX === "undefined") return showToast("Library SheetJS belum termuat.");
   XLSX.writeFile(buildWorkbook(), "Template_Perangkat_Guru.xlsx");
   showToast("Template_Perangkat_Guru.xlsx berhasil diunduh.");
-});
+}
+
+document.getElementById("btnExportXlsx")?.addEventListener("click", handleExportXlsx);
+document.getElementById("btnExportXlsxTab")?.addEventListener("click", handleExportXlsx);
+document.getElementById("btnDownloadTemplate")?.addEventListener("click", handleDownloadTemplate);
+document.getElementById("btnDownloadTemplateTab")?.addEventListener("click", handleDownloadTemplate);
 document.getElementById("xlsxFileInput").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;

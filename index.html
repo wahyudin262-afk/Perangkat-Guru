@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" />
-  <title>Perangkat Guru PWA v10 — Multi-Guru Firebase</title>
+  <title>Perangkat Guru PWA v11 — Multi-Guru Firebase</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <link rel="stylesheet" href="style.css" />
@@ -628,6 +628,24 @@
 
         <!-- TAB: Import / Export -->
         <section id="tab-data" class="tab-panel">
+          <div class="card">
+            <h3>📥 Unduh Template & Ekspor Laporan Excel (.xlsx)</h3>
+            <p class="subtitle" style="margin-bottom:12px;">
+              Unduh template terlebih dahulu agar format sheet dan kolom sesuai. Setelah diisi, upload kembali file tersebut di bawah.
+            </p>
+            <div class="btn-group">
+              <button type="button" id="btnDownloadTemplateTab" class="btn btn-secondary">⬇️ Unduh Template Excel</button>
+              <button type="button" id="btnExportXlsxTab" class="btn btn-primary">⬇️ Ekspor Laporan .xlsx</button>
+            </div>
+            <div class="reset-box" style="margin-top:12px;">
+              <strong style="font-size:0.84rem; display:block; margin-bottom:4px;">📌 Panduan Singkat Tambah Siswa per Kelas:</strong>
+              <ul style="font-size:0.8rem; color:#475569; padding-left:18px; line-height:1.5;">
+                <li>Buka sheet <strong><code>Kelas</code></strong>: isi kolom <code>Nama_Kelas</code> (misal: <em>VII-A</em>), <code>Fase</code>, <code>Mapel</code>, dan <code>Wali_Kelas</code>.</li>
+                <li>Buka sheet <strong><code>Siswa</code></strong>: isi <code>NIS</code>, <code>Nama</code>, <code>JK</code> (L/P), dan pastikan kolom <code>Kelas</code> sama persis dengan <code>Nama_Kelas</code> di sheet <strong>Kelas</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
           <div class="card">
             <h3>Upload Data dari File Excel (.xlsx)</h3>
             <p class="subtitle">
