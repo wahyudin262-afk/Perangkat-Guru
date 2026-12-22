@@ -511,6 +511,7 @@ function renderSelectors() {
 
   const jurnalTp = document.getElementById("jurnalTpSelect");
   const filterTp = document.getElementById("filterTp");
+  const prevJurnalTp = jurnalTp.value;
   const prevTp = filterTp.value;
   jurnalTp.innerHTML = "";
   filterTp.innerHTML = "";
@@ -526,6 +527,7 @@ function renderSelectors() {
     o2.textContent = `${t.kode} (KKTP: ${t.kktp})`;
     filterTp.appendChild(o2);
   });
+  if (prevJurnalTp && state.tp.some((t) => t.kode === prevJurnalTp)) jurnalTp.value = prevJurnalTp;
   if (prevTp && state.tp.some((t) => t.kode === prevTp)) filterTp.value = prevTp;
 }
 

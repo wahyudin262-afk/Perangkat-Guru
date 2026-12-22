@@ -1,10 +1,9 @@
-# Aplikasi Perangkat Guru (PWA) — Versi 12
+# Aplikasi Perangkat Guru (PWA) — Versi 13
 
 Dikembangkan oleh **Wahyudin Anzatullah, S.Pd**.
 
-## Pembaruan Versi 12
-- **Navigasi Mobile Bottom Sheet**: Ketuk **Master** atau **Kelas & Siswa** di HP untuk membuka panel sub-menu yang meluncur halus dari bawah layar dengan efek *glassmorphism* (backdrop blur), garis pegangan (*drag handle*) yang bisa di-*swipe* ke bawah untuk menutup, serta *staggered animation*.
+## Pembaruan Versi 13
+- **Perbaikan Bug Pilihan TP di Jurnal**: Pilihan **Kode TP Terkait** (`#jurnalTpSelect`) pada form Jurnal Harian kini tidak lagi ter-reset ke item pertama (`TP-1`) saat berpindah tab, dirender ulang, atau mengedit jurnal lama.
+- **Navigasi Mobile Bottom Sheet**: Tetap lengkap dengan efek *glassmorphism*, garis pegangan (*drag handle*) *swipe-to-dismiss*, serta *staggered animation*.
 - **Tap Feedback & Non-Hover di Mobile**: Efek hover dimatikan pada perangkat layar sentuh dan diganti dengan efek tekan (*spring scale down*).
-- **Tombol Unduh Template Excel & Ekspor Laporan di HP**: Tersedia langsung di tab **Import / Export .xlsx** lengkap dengan panduan pengisian sheet `Kelas` dan `Siswa`.
-- **Ikon Aplikasi Guru**: Lengkap di dalam folder `assets/` (`icon-guru.png`, `icon-192.png`, `icon-512.png`).
-- **Cache PWA**: Diperbarui ke `perangkat-guru-cache-v12`.
+- **Cache PWA**: Diperbarui ke `perangkat-guru-cache-v13`.
