@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" />
-  <title>Perangkat Guru PWA v11 — Multi-Guru Firebase</title>
+  <title>Perangkat Guru PWA v12 — Multi-Guru Firebase</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <link rel="stylesheet" href="style.css" />
@@ -687,6 +687,23 @@
       <button class="bottom-nav-btn" data-tab="jurnal"><span>📓</span><small>Jurnal</small></button>
       <button class="bottom-nav-btn" data-tab="nilai"><span>📝</span><small>Nilai</small></button>
     </nav>
+  </div>
+
+
+  <!-- Mobile Bottom Sheet Menu (Glassmorphism + Drag Handle + Staggered Items) -->
+  <div id="bottomSheetBackdrop" class="bs-backdrop hidden" aria-hidden="true"></div>
+  <div id="bottomSheetPanel" class="bs-panel hidden" role="dialog" aria-modal="true" aria-labelledby="bsTitle">
+    <div id="bsHandleArea" class="bs-handle-area">
+      <div class="bs-handle"></div>
+    </div>
+    <div class="bs-header">
+      <div>
+        <h3 id="bsTitle">Menu Navigasi</h3>
+        <p id="bsSubtitle" class="subtitle">Pilih tujuan di bawah ini</p>
+      </div>
+      <button type="button" id="bsCloseBtn" class="bs-close-btn" aria-label="Tutup">&times;</button>
+    </div>
+    <div id="bsItems" class="bs-items"></div>
   </div>
 
   <div id="toast" class="toast hidden"></div>

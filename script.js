@@ -328,12 +328,144 @@ function switchTab(tab) {
   renderAll();
 }
 
+function isMobileView() {
+  return window.innerWidth <= 820;
+}
+
+const bsBackdrop = document.getElementById("bottomSheetBackdrop");
+const bsPanel = document.getElementById("bottomSheetPanel");
+const bsTitle = document.getElementById("bsTitle");
+const bsSubtitle = document.getElementById("bsSubtitle");
+const bsItems = document.getElementById("bsItems");
+const bsCloseBtn = document.getElementById("bsCloseBtn");
+const bsHandleArea = document.getElementById("bsHandleArea");
+
+function closeBottomSheet() {
+  if (!bsPanel || !bsBackdrop) return;
+  bsPanel.classList.remove("show");
+  bsBackdrop.classList.remove("show");
+  bsPanel.style.transform = "";
+  setTimeout(() => {
+    bsPanel.classList.add("hidden");
+    bsBackdrop.classList.add("hidden");
+  }, 280);
+}
+
+function openBottomSheet(title, subtitle, items) {
+  if (!bsPanel || !bsBackdrop || !bsItems) return;
+  bsTitle.textContent = title;
+  bsSubtitle.textContent = subtitle || "";
+  bsItems.innerHTML = "";
+
+  items.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bs-item";
+    btn.style.setProperty("--i", idx);
+    btn.innerHTML = `
+      <span class="bs-item-icon">${item.icon || "📌"}</span>
+      <span class="bs-item-text">
+        <strong>${item.label}</strong>
+        <small>${item.desc || ""}</small>
+      </span>
+      <span class="bs-item-arrow">›</span>
+    `;
+    btn.addEventListener("click", () => {
+      closeBottomSheet();
+      if (typeof item.action === "function") item.action();
+    });
+    bsItems.appendChild(btn);
+  });
+
+  bsBackdrop.classList.remove("hidden");
+  bsPanel.classList.remove("hidden");
+  requestAnimationFrame(() => {
+    bsBackdrop.classList.add("show");
+    bsPanel.classList.add("show");
+  });
+}
+
+function openSubtab(tab, subtab) {
+  switchTab(tab);
+  if (subtab) {
+    document.querySelectorAll(".subtab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.subtab === subtab);
+    });
+    document.querySelectorAll(".subtab-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === `subtab-${subtab}`);
+    });
+  }
+}
+
+function showMasterBottomSheet() {
+  openBottomSheet("Data Master", "Pilih data yang ingin dikelola", [
+    { icon: "🏫", label: "Kelola Kelas", desc: "Tambah, edit, atau hapus daftar kelas & wali kelas", action: () => openSubtab("master", "kelas") },
+    { icon: "🎯", label: "Kelola TP & KKTP", desc: "Atur Tujuan Pembelajaran dan nilai kriteria lulus", action: () => openSubtab("master", "tp") },
+    { icon: "👥", label: "Kelola Siswa", desc: "Daftar nama siswa untuk tiap kelas", action: () => openSubtab("master", "siswa") },
+    { icon: "📥", label: "Template & Import Excel", desc: "Unduh template .xlsx atau upload data siswa massal", action: () => switchTab("data") }
+  ]);
+}
+
+if (bsBackdrop) bsBackdrop.addEventListener("click", closeBottomSheet);
+if (bsCloseBtn) bsCloseBtn.addEventListener("click", closeBottomSheet);
+
+// Swipe down to dismiss on Bottom Sheet handle/panel
+let bsStartY = 0;
+let bsCurrentY = 0;
+let bsDragging = false;
+
+function onBsTouchStart(e) {
+  if (!bsPanel.classList.contains("show")) return;
+  if (bsPanel.scrollTop > 0 && e.currentTarget === bsPanel) return;
+  bsStartY = e.touches[0].clientY;
+  bsCurrentY = bsStartY;
+  bsDragging = true;
+  bsPanel.classList.add("dragging");
+}
+function onBsTouchMove(e) {
+  if (!bsDragging) return;
+  bsCurrentY = e.touches[0].clientY;
+  const deltaY = Math.max(0, bsCurrentY - bsStartY);
+  bsPanel.style.transform = `translateY(${deltaY}px)`;
+}
+function onBsTouchEnd() {
+  if (!bsDragging) return;
+  bsDragging = false;
+  bsPanel.classList.remove("dragging");
+  const deltaY = bsCurrentY - bsStartY;
+  if (deltaY > 90) {
+    closeBottomSheet();
+  } else {
+    bsPanel.style.transform = "";
+  }
+}
+
+if (bsHandleArea) {
+  bsHandleArea.addEventListener("touchstart", onBsTouchStart, { passive: true });
+  bsHandleArea.addEventListener("touchmove", onBsTouchMove, { passive: true });
+  bsHandleArea.addEventListener("touchend", onBsTouchEnd);
+}
+
 document.querySelectorAll(".nav-btn, .bottom-nav-btn").forEach((btn) => {
-  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  btn.addEventListener("click", () => {
+    const tab = btn.dataset.tab;
+    if (isMobileView() && btn.classList.contains("bottom-nav-btn") && tab === "master") {
+      showMasterBottomSheet();
+      return;
+    }
+    switchTab(tab);
+  });
 });
 
 document.querySelectorAll("[data-goto]").forEach((el) => {
-  el.addEventListener("click", () => switchTab(el.dataset.goto));
+  el.addEventListener("click", () => {
+    const target = el.dataset.goto;
+    if (isMobileView() && target === "master") {
+      showMasterBottomSheet();
+      return;
+    }
+    switchTab(target);
+  });
 });
 
 // Subtabs

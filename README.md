@@ -1,11 +1,10 @@
-# Aplikasi Perangkat Guru (PWA) — Versi 11
+# Aplikasi Perangkat Guru (PWA) — Versi 12
 
 Dikembangkan oleh **Wahyudin Anzatullah, S.Pd**.
 
-## Pembaruan Versi 11
-- **Tombol Unduh Template Excel & Ekspor Laporan di HP**: Kini tersedia langsung di dalam tab **Import / Export .xlsx** lengkap dengan panduan singkat cara menambahkan nama siswa untuk tiap kelas.
-- **Ikon Aplikasi Guru**: Sudah terpasang lengkap di dalam folder `assets/` (`icon-guru.png`, `icon-192.png`, `icon-512.png`).
-- **Terintegrasi Penuh**: Digunakan di `manifest.webmanifest` (ikon aplikasi HP), favicon website, halaman login, sidebar, dan banner install HP.
-- **Perbaikan Tampilan Menu Jurnal di HP**: Mencegah elemen form, dropdown, dan tabel melebar keluar layar HP.
-- **Fitur Reset & Ganti Email/Password**: Tersedia di halaman login dan tab *Profil & Administrasi* tanpa kehilangan data guru.
-- **Cache PWA**: Diperbarui ke `perangkat-guru-cache-v11`.
+## Pembaruan Versi 12
+- **Navigasi Mobile Bottom Sheet**: Ketuk **Master** atau **Kelas & Siswa** di HP untuk membuka panel sub-menu yang meluncur halus dari bawah layar dengan efek *glassmorphism* (backdrop blur), garis pegangan (*drag handle*) yang bisa di-*swipe* ke bawah untuk menutup, serta *staggered animation*.
+- **Tap Feedback & Non-Hover di Mobile**: Efek hover dimatikan pada perangkat layar sentuh dan diganti dengan efek tekan (*spring scale down*).
+- **Tombol Unduh Template Excel & Ekspor Laporan di HP**: Tersedia langsung di tab **Import / Export .xlsx** lengkap dengan panduan pengisian sheet `Kelas` dan `Siswa`.
+- **Ikon Aplikasi Guru**: Lengkap di dalam folder `assets/` (`icon-guru.png`, `icon-192.png`, `icon-512.png`).
+- **Cache PWA**: Diperbarui ke `perangkat-guru-cache-v12`.
